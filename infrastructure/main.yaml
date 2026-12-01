@@ -1,0 +1,88 @@
+AWSTemplateFormatVersion: '2010-09-09' 
+Description: Enterprise CI/CD Infrastructure Demo 
+ 
+Parameters: 
+ 
+  Environment: 
+    Type: String 
+    Default: dev 
+    AllowedValues: 
+      - dev 
+      - prod 
+ 
+Resources: 
+ 
+  VPC: 
+    Type: AWS::EC2::VPC 
+    Properties: 
+      CidrBlock: 10.20.0.0/16 
+      EnableDnsHostnames: true 
+      EnableDnsSupport: true 
+      Tags: 
+        - Key: Name 
+          Value: !Sub '${Environment}-cicd-vpc' 
+ 
+  InternetGateway: 
+    Type: AWS::EC2::InternetGateway 
+    Properties: 
+      Tags: 
+        - Key: Name 
+          Value: !Sub '${Environment}-cicd-igw' 
+ 
+  AttachGateway: 
+    Type: AWS::EC2::VPCGatewayAttachment 
+    Properties: 
+      VpcId: !Ref VPC 
+      InternetGatewayId: !Ref InternetGateway 
+ 
+  PublicSubnet: 
+    Type: AWS::EC2::Subnet 
+    Properties: 
+      VpcId: !Ref VPC 
+      CidrBlock: 10.20.1.0/24 
+      MapPublicIpOnLaunch: true 
+      Tags: 
+        - Key: Name 
+          Value: !Sub '${Environment}-public-subnet' 
+ 
+  RouteTable: 
+    Type: AWS::EC2::RouteTable 
+    Properties: 
+      VpcId: !Ref VPC 
+ 
+  DefaultRoute: 
+    Type: AWS::EC2::Route 
+    DependsOn: AttachGateway 
+    Properties: 
+      RouteTableId: !Ref RouteTable 
+      DestinationCidrBlock: 0.0.0.0/0 
+      GatewayId: !Ref InternetGateway 
+ 
+  SubnetRouteTableAssociation: 
+    Type: AWS::EC2::SubnetRouteTableAssociation 
+    Properties: 
+      RouteTableId: !Ref RouteTable 
+      SubnetId: !Ref PublicSubnet 
+ 
+  WebSecurityGroup: 
+    Type: AWS::EC2::SecurityGroup 
+    Properties: 
+      GroupDescription: Allow HTTP traffic 
+      VpcId: !Ref VPC 
+ 
+      SecurityGroupIngress: 
+ 
+        - IpProtocol: tcp 
+          FromPort: 80 
+          ToPort: 80 
+CidrIp: 0.0.0.0/0 
+Outputs: 
+VPCId: 
+Description: VPC ID 
+Value: !Ref VPC 
+PublicSubnetId: 
+Description: Public Subnet ID 
+Value: !Ref PublicSubnet 
+SecurityGroupId: 
+Description: Security Group ID 
+Value: !Ref WebSecurityGroup 

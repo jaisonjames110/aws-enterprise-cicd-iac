@@ -1,4 +1,26 @@
-.terraform/
+# Terraform working directory
+**/.terraform/*
+
+# Terraform state files
 *.tfstate
+*.tfstate.*
 *.tfstate.backup
-.terraform.lock.hcl
+
+# Terraform plan files
+*.tfplan
+*.plan
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# Sensitive variable files
+*.tfvars
+*.tfvars.json
+
+# Local environment files
+.env
+.env.*
+
+# Node.js dependencies
+node_modules/

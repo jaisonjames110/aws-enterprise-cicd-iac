@@ -24,3 +24,5 @@ crash.*.log
 
 # Node.js dependencies
 node_modules/
+
+**/.terraform.lock.hcl
